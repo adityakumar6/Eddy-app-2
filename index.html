@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Education App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body onclick="if(typeof playTone==='function')playTone(0)">
+
+  <div id="loading-screen">
+    <div class="app-logo">🎓</div>
+    <h2>My Education App</h2>
+    <p class="sub-txt">Notes • Videos • MCQ & AI Studio</p>
+    <div class="progress-container"><div class="progress-bar" id="progress-bar"></div></div>
+    <div id="percent-text">0%</div>
+  </div>
+
+  <div id="login-screen">
+    <div class="login-box">
+      <div class="google-badge">G</div>
+      <h2 style="margin-top:8px;">प्रोफ़ाइल सेट करें</h2>
+      <input type="text" id="user-name" class="login-inp" placeholder="अपना नाम लिखें...">
+      <label style="display:block;font-size:13px;color:var(--sub);margin-bottom:12px;">📷 फ़ोटो: <input type="file" id="user-pic" accept="image/*" style="font-size:12px;"></label>
+      <button class="start-btn" onclick="saveUser()">✅ Save करें</button>
+      <button style="background:none;border:none;color:#888;margin-top:10px;" onclick="closeLogin()">बंद करें</button>
+    </div>
+  </div>
+
+  <div class="header">
+    <span>🎓 My Education App</span>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button class="theme-btn" id="mute-btn" onclick="toggleMute(event)">🔊</button>
+      <button class="theme-btn" id="theme-btn" onclick="toggleTheme()">🌙</button>
+      <div id="profile-avatar" class="avatar-btn" onclick="openLogin()">A</div>
+    </div>
+  </div>
+
+  <div id="notes-sec" class="section active">
+    <input type="text" id="search-inp" class="search-box" placeholder="🔍 नोट्स खोजें..." onkeyup="searchNotes()">
+    <div id="notes-container"></div>
+  </div>
+
+  <div id="videos-sec" class="section">
+    <div class="card">
+      <h3>🎬 आधिकारिक YouTube चैनल</h3>
+      <p>वीडियो देखने के लिए नीचे क्लिक करें:</p>
+      <button class="yt-btn" style="border:none;" onclick="openMyChannel()">▶️ चैनल खोलें (@greengameroffical)</button>
+    </div>
+  </div>
+
+  <div id="quiz-sec" class="section">
+    <div class="mode-grid">
+      <button class="mode-btn" style="background:#1a73e8;" onclick="switchQuizMode('obj-box')">📝 Objective</button>
+      <button class="mode-btn" style="background:#00897b;" onclick="switchQuizMode('sub-box')">✍️ Subjective</button>
+      <button class="mode-btn" style="background:#6f42c1;" onclick="switchQuizMode('ai-box')">🤖 AI Quiz</button>
+      <button class="mode-btn" style="background:#e91e63;grid-column:span 2;" onclick="switchQuizMode('img-box')">🎨 AI Image Generator</button>
+      <button class="mode-btn" style="background:#2c3e50;" onclick="switchQuizMode('owner-box')">🔐 Owner</button>
+    </div>
+
+    <div id="obj-box">
+      <div class="scoreboard"><span>🏆 स्कोर: <span id="score">0</span> / <span id="total-q">0</span></span><button class="reset-btn" onclick="resetQuiz()">🔄 Reset</button></div>
+      <div id="quiz-container"></div>
+    </div>
+
+    <div id="sub-box" style="display:none;">
+      <div class="card"><h3>✍️ महत्वपूर्ण प्रश्न</h3><p><b>प्रश्न:</b> प्रकाश का परावर्तन किसे कहते हैं?<br><b>उत्तर:</b> प्रकाश का किसी सतह से टकराकर लौटना परावर्तन कहलाता है।</p></div>
+      <div id="subjective-list"></div>
+    </div>
+
+    <div id="ai-box" style="display:none;">
+      <div class="card"><h3>🤖 AI Quiz Maker</h3><input type="text" id="ai-topic" class="login-inp" placeholder="उदा. Solar system ka 10 question do..."><button class="start-btn" style="background:#6f42c1;" onclick="generateAIQuiz()">✨ Generate AI Quiz</button></div>
+      <div id="ai-quiz-output"></div>
+    </div>
+
+    <div id="img-box" style="display:none;">
+      <div class="card"><h3>🎨 AI Image Maker</h3><input type="text" id="img-prompt" class="login-inp" placeholder="English में लिखें (जैसे: Solar system)..."><button class="start-btn" style="background:#e91e63;" onclick="generateAIImage()">🖼️ Generate Image</button></div>
+      <div id="ai-img-output"></div>
+    </div>
+
+    <div id="owner-box" style="display:none;">
+      <div id="owner-lock-screen" class="card" style="text-align:center;"><h3>🔐 Owner PIN</h3><input type="password" id="owner-pin-inp" class="login-inp" placeholder="PIN डालें (7860)..."><button class="start-btn" onclick="unlockOwner()">🔓 Unlock</button></div>
+      <div id="owner-panel" style="display:none;">
+        <div class="card"><h3>➕ नया Objective</h3><input type="text" id="nq-text" class="login-inp" placeholder="प्रश्न"><input type="text" id="nq-o1" class="login-inp" placeholder="ऑप्शन 1"><input type="text" id="nq-o2" class="login-inp" placeholder="ऑप्शन 2"><input type="text" id="nq-o3" class="login-inp" placeholder="ऑप्शन 3"><input type="text" id="nq-o4" class="login-inp" placeholder="ऑप्शन 4"><select id="nq-ans" class="login-inp"><option value="0">सही: 1</option><option value="1">सही: 2</option><option value="2">सही: 3</option><option value="3">सही: 4</option></select><button class="start-btn" onclick="addOwnerMCQ()">💾 Save MCQ</button></div>
+        <div class="card"><h3>➕ नया Subjective</h3><input type="text" id="ns-q" class="login-inp" placeholder="प्रश्न"><textarea id="ns-a" class="login-inp" rows="2" placeholder="उत्तर"></textarea><button class="start-btn" style="background:#00897b;" onclick="addOwnerSub()">💾 Save Subjective</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="about-sec" class="section">
+    <div class="card" style="text-align:center;"><div style="font-size:50px;">🎓</div><h2>My Education App</h2><p style="font-size:13px;color:#3b82f6;font-weight:bold;">Version: v1.0</p></div>
+    <div class="card"><h3>👨‍💻 हमसे जुड़ें</h3><button onclick="openInsta()" style="width:100%;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);color:#fff;border:none;padding:12px;border-radius:8px;font-weight:bold;margin:10px 0;">📸 Instagram (azxøx)</button><button onclick="openMyChannel()" class="yt-btn" style="border:none;margin:0;">▶️ YouTube (@greengameroffical)</button></div>
+    <div class="card" style="text-align:center;"><h3>🚀 App Update</h3><button onclick="triggerUpdatePopups()" class="start-btn" style="background:#1a73e8;margin-top:8px;">🔄 Check for Update (v2.0)</button></div>
+  </div>
+
+  <div id="update-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:10005;justify-content:center;align-items:center;padding:20px;">
+    <div class="login-box" style="border:2px solid #00d2ff;"><div style="font-size:45px;">🚀</div><h2 style="color:#1a73e8;">New Update!</h2><p id="up-badge" style="background:#ffeb3b;color:#000;display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:bold;margin:8px 0;">v2.0 Ready!</p><button onclick="goToUpdateWebsite()" class="start-btn" style="background:#28a745;">⬇️ Update Now</button><button onclick="handleClosePopup()" style="background:none;border:none;color:#888;margin-top:10px;">बाद में (Close)</button></div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="openTab('notes-sec', this)">📚<br>Notes</div>
+    <div class="nav-item" onclick="openTab('videos-sec', this)">▶️<br>Videos</div>
+    <div class="nav-item" onclick="openTab('quiz-sec', this)">📝<br>MCQ & AI</div>
+    <div class="nav-item" onclick="openTab('about-sec', this)">ℹ️<br>About</div>
+  </div>
+
+  <script src="notes.js"></script>
+  <script src="quiz.js"></script>
+  <script src="sound.js"></script>
+  <script src="voice.js"></script>
+  <script src="engine.js"></script>
+  <script src="ai_admin.js"></script>
+  <script src="pro_features.js"></script>
+  <script src="about_update.js"></script>
+</body>
+</html>
